@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: shifacare-clinic
+    runtime: node
+    plan: starter
+    numInstances: 1
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    disk:
+      name: clinic-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: '24.24.0'
+      - key: NODE_ENV
+        value: production
+      - key: DB_FILE
+        value: /var/data/clinic.sqlite
+      - key: CLINIC_TODAY
+        value: '2026-12-15'
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: OPENROUTER_MODEL
+        value: openrouter/free
+      - key: OPENROUTER_TIMEOUT_MS
+        value: '6000'

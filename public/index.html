@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ShifaCare Family Clinic — Explore Doctors &amp; Services</title>
+    <link rel="stylesheet" href="/stitch.css" />
+    <style>
+      .material-symbols-outlined,
+      .material-symbols-rounded,
+      .material-symbols-sharp,
+      .material-icons {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        line-height: 1 !important;
+        box-sizing: content-box;
+        overflow: hidden;
+        white-space: nowrap;
+        direction: ltr;
+        vertical-align: middle;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+    <style>
+      input,
+      select {
+        color: #172534;
+        background: white;
+      }
+      #rows {
+        overflow-wrap: anywhere;
+      }
+    </style>
+    <style>
+      #workspace[data-role='patient'] #auditPanel {
+        margin-bottom: 1.25rem;
+      }
+      #workspace[data-role='reception'] #schedule {
+        margin-top: 0;
+      }
+      #chatText {
+        min-width: 0;
+        width: 100%;
+      }
+      #rows button,
+      #chatLog button {
+        cursor: pointer;
+      }
+      @media (max-width: 640px) {
+        header.sticky {
+          position: static;
+        }
+        #filters select,
+        #filters input {
+          width: 100%;
+          margin-bottom: 6px;
+        }
+        #login input {
+          max-width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body
+    class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col"
+    data-stitch-vh="min-h-[1024px]===min-h-screen"
+  >
+    <!-- Persistent Top Bar -->
+    <header class="sticky top-0 z-30 bg-surface-container-lowest border-b border-outline-variant">
+      <div
+        class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md"
+      >
+        <!-- Brand + Clinic Date -->
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <div
+              class="w-9 h-9 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center border border-primary/30"
+            >
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true"
+                >local_hospital</span
+              >
+            </div>
+            <div>
+              <h1
+                data-design-text-token="title-lg"
+                class="font-headline text-title-lg text-on-surface leading-tight"
+              >
+                ShifaCare Family Clinic
+              </h1>
+              <p
+                data-design-text-token="label-sm"
+                class="font-body text-label-sm text-on-surface-variant"
+              >
+                Islamabad · Appointment Scheduling
+              </p>
+            </div>
+          </div>
+
+          <!-- Visible Clinic Date Badge -->
+          <span
+            data-component-id="badge-clinic-date"
+            data-component-type="badge"
+            data-component-variant="status"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-on-surface border border-outline-variant font-label text-label-md tabular-nums"
+          >
+            <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true"
+              >event</span
+            >
+            <span data-design-text-token="label-md">Clinic date</span>
+          </span>
+        </div>
+
+        <!-- Signed-in user -->
+        <div class="flex flex-wrap items-center gap-gutter-sm sm:gap-gutter-md">
+          <div
+            class="flex items-center gap-gutter-sm px-3 py-1.5 rounded bg-surface-container border border-outline-variant"
+          >
+            <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true"
+              >account_circle</span
+            >
+            <div class="flex flex-col">
+              <span
+                id="userNameLabel"
+                data-design-text-token="label-md"
+                class="font-label text-label-md text-on-surface leading-tight"
+                >Guest</span
+              >
+              <span
+                id="userRoleLabel"
+                data-design-text-token="label-sm"
+                class="font-body text-label-sm text-on-surface-variant leading-tight"
+                >Signed out</span
+              >
+            </div>
+          </div>
+
+          <button
+            id="logout"
+            hidden
+            data-component-id="button-logout"
+            data-component-type="button"
+            data-component-variant="secondary"
+            type="button"
+            onclick="signOut()"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-md transition-colors duration-state-change hover:bg-surface-container-highest focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30"
+          >
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+            <span data-design-text-token="label-md">Logout</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main
+      class="flex-1 w-full max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg"
+    >
+      <form
+        id="login"
+        class="flex flex-col gap-4 w-full max-w-md mx-auto my-10 p-6 bg-surface-container rounded-lg border border-outline-variant"
+      >
+        <h1 class="text-headline-md font-bold">Sign in to ShifaCare</h1>
+        <p class="text-on-surface-variant text-sm">Manage appointments at ShifaCare Family Clinic.</p>
+        <input
+          class="rounded"
+          name="email"
+          type="email"
+          autocomplete="username"
+          required
+          placeholder="Email"
+          aria-label="Email"
+        />
+        <input
+          class="rounded"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+          placeholder="Password"
+          aria-label="Password"
+        />
+        <button class="rounded bg-primary text-on-primary px-4 py-2">Sign in</button>
+      </form>
+      <section id="workspace" hidden>
+        <section
+          id="chatPanel"
+          hidden
+          class="rounded-lg bg-surface-container border border-outline-variant p-4 mb-5"
+        >
+          <h2 class="font-bold text-xl">New Event + AI Check</h2>
+          <p class="text-sm">
+            English or Roman Urdu · Demo only. Avoid personal medical details. When enabled, OpenRouter
+            receives your message and scheduling context.
+          </p>
+          <div id="chatLog" class="max-h-80 overflow-auto" aria-live="polite"></div>
+          <form id="chatForm" class="flex flex-wrap gap-2 mt-3">
+            <input
+              id="chatText"
+              class="rounded flex-1"
+              maxlength="1000"
+              required
+              aria-label="Appointment message"
+              placeholder="Kal dentist ki appointment 4 baje"
+            />
+            <button id="sendChat" class="rounded bg-primary text-on-primary px-4 py-2">AI Check</button>
+          </form>
+          <p id="chatStatus" role="status"></p>
+          <ol id="steps" class="flex flex-wrap gap-3 text-sm mt-2 text-primary" aria-live="polite"></ol>
+        </section>
+        <section id="schedule" class="my-6 scroll-mt-32">
+          <h2 id="scheduleTitle" class="font-bold text-xl">Appointments</h2>
+          <div id="filters" hidden class="my-3">
+            <select
+              class="rounded"
+              aria-label="Filter by doctor"
+              id="filterDoc"
+              onchange="listAppointments()"
+            >
+              <option value="">All doctors</option>
+            </select>
+            <input
+              class="rounded"
+              aria-label="Filter by date"
+              type="date"
+              id="filterDate"
+              onchange="listAppointments()"
+            />
+            <button
+              onclick="
+                el('filterDoc').value = '';
+                el('filterDate').value = '';
+                listAppointments();
+              "
+            >
+              Clear filters
+            </button>
+          </div>
+          <div id="rows" aria-live="polite"></div>
+        </section>
+        <section
+          id="auditPanel"
+          class="rounded-lg bg-surface-container border border-outline-variant p-4 mt-4"
+        >
+          <h2 class="font-bold text-xl">Change history</h2>
+          <div id="changes" class="max-h-80 overflow-auto" aria-live="polite"></div>
+        </section>
+        <div class="flex gap-3 flex-wrap items-center mb-4 mt-4">
+          <button
+            id="resetDemo"
+            hidden
+            class="rounded border px-3 py-2 text-error"
+            onclick="resetDemoData()"
+          >
+            Reset demo data
+          </button>
+          <label id="forPatient" hidden
+            >Book for
+            <select class="rounded" id="patient"></select
+          ></label>
+          <label
+            >Choose date <input class="rounded" id="day" type="date" onchange="loadSlots()"
+          /></label>
+          <select class="rounded" id="provider" aria-label="Doctor" onchange="loadSlots()"></select>
+          <select class="rounded" id="time" aria-label="Available time"></select>
+          <button id="make" class="rounded bg-primary text-on-primary px-4 py-2" onclick="book()">
+            Book selected slot
+          </button>
+        </div>
+        <!-- Page Header & Back Link -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <a
+              href="#schedule"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant font-label text-label-md hover:text-on-surface hover:border-primary transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30"
+            >
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+              <span data-design-text-token="label-md">Appointments</span>
+            </a>
+            <h2
+              data-design-text-token="headline-md"
+              class="font-headline text-headline-md text-on-surface"
+            >
+              Explore Doctors &amp; Services
+            </h2>
+          </div>
+
+          <span
+            id="resultCountBadge"
+            data-component-id="badge-numeric"
+            data-component-type="badge"
+            data-component-variant="numeric"
+            role="status"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md tabular-nums"
+          >
+            <span data-design-text-token="label-md"></span>
+          </span>
+        </div>
+
+        <!-- Search & Filter Panel -->
+        <section
+          aria-label="Search and filter doctors"
+          data-component-id="card-search-filters"
+          data-component-type="card"
+          data-component-variant="elevated"
+          class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md"
+        >
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-end">
+            <!-- Search Input -->
+            <label class="lg:col-span-6 flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface"
+                >Search by doctor or specialty</span
+              >
+              <div class="relative flex items-center">
+                <span
+                  class="material-symbols-outlined absolute left-3 text-on-surface-variant text-title-lg pointer-events-none"
+                  aria-hidden="true"
+                  >search</span
+                >
+                <input
+                  id="searchInput"
+                  type="search"
+                  oninput="renderDoctors()"
+                  placeholder="Search by doctor name or speciality…"
+                  class="w-full rounded bg-surface-container-low border border-outline-variant pl-10 pr-3 py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/25 transition-colors duration-state-change"
+                />
+              </div>
+            </label>
+
+            <!-- Availability Filter -->
+            <label class="lg:col-span-3 flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface"
+                >Availability</span
+              >
+              <select
+                id="availabilityFilter"
+                onchange="renderDoctors()"
+                class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/25 transition-colors duration-state-change"
+              >
+                <option value="all">Any day</option>
+                <option value="today">Available today</option>
+              </select>
+            </label>
+
+            <!-- Branch Filter -->
+            <label class="lg:col-span-3 flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface"
+                >Clinic branch</span
+              >
+              <select
+                id="branchFilter"
+                onchange="renderDoctors()"
+                class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/25 transition-colors duration-state-change"
+              >
+                <option value="all">All branches</option>
+                <option>Islamabad</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <!-- Empty State -->
+        <div
+          id="emptyExploreState"
+          hidden
+          class="p-gutter-xl rounded-lg bg-surface-container border border-dashed border-outline-variant flex flex-col items-center text-center gap-gutter-sm"
+        >
+          <div
+            class="w-12 h-12 rounded-full bg-surface-container-high text-primary flex items-center justify-center"
+          >
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true"
+              >person_search</span
+            >
+          </div>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">
+            No doctors match your search
+          </h3>
+          <p
+            data-design-text-token="body-sm"
+            class="font-body text-body-sm text-on-surface-variant max-w-md text-pretty"
+          >
+            Try a broader speciality, switch clinic branch, or clear your search keywords.
+          </p>
+          <button
+            type="button"
+            onclick="resetExploreFilters()"
+            class="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30"
+          >
+            <span data-design-text-token="label-md">Reset filters</span>
+          </button>
+        </div>
+
+        <!-- Doctors & Services Grid -->
+        <section
+          aria-label="Doctors directory"
+          id="doctorsGrid"
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md items-stretch"
+        >
+          <!-- Populated dynamically on load -->
+        </section>
+      </section>
+    </main>
+    <!-- Toast Notification Container -->
+    <div
+      id="toastRegion"
+      class="fixed bottom-gutter-lg right-gutter-lg z-50 flex flex-col gap-gutter-sm max-w-sm w-full pointer-events-none px-gutter-md sm:px-0"
+    ></div>
+
+    <script>
+      let DOCTORS = [],
+        user;
+      const el = (id) => document.getElementById(id);
+      async function api(path, body) {
+        const response = await fetch(
+          '/api/' + path,
+          body
+            ? {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+              }
+            : {},
+        );
+        if (response.status === 204) return;
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw Error(data.error || 'Request failed');
+        return data;
+      }
+      window.addEventListener('unhandledrejection', (event) =>
+        showToast(event.reason.message, 'error'),
+      );
+      async function signOut() {
+        events?.close();
+        await api('logout', {});
+        location.reload();
+      }
+      el('login').onsubmit = async (event) => {
+        event.preventDefault();
+        user = await api('login', Object.fromEntries(new FormData(event.target)));
+        event.target.reset();
+        await refresh();
+      };
+      async function resetDemoData() {
+        if (
+          !confirm(
+            'Delete appointments, chats, proposals and history and restore the three demo bookings?',
+          )
+        )
+          return;
+        await api('reset', {});
+        el('filterDoc').value = '';
+        el('filterDate').value = '';
+        await refresh();
+        showToast('Demo data restored', 'success');
+      }
+      async function refresh() {
+        el('resetDemo').hidden = user.role !== 'reception';
+        const docs = await api('doctors');
+        const today = docs[0].today;
+        document.querySelector('[data-component-id="badge-clinic-date"] span:last-child').textContent =
+          'Clinic date: ' + today + ' · ' + docs[0].clock + ' ' + docs[0].zone;
+        el('userNameLabel').textContent = user.name;
+        el('workspace').dataset.role = user.role;
+        el('userRoleLabel').textContent = user.role;
+        el('logout').hidden = false;
+        el('login').hidden = true;
+        el('login').classList.remove('flex');
+        el('workspace').hidden = false;
+        await loadChat();
+        el('scheduleTitle').textContent =
+          user.role === 'patient'
+            ? 'My appointments'
+            : user.role === 'doctor'
+              ? 'My schedule'
+              : 'All appointments';
+        el('make').hidden = user.role === 'doctor';
+        el('forPatient').hidden = user.role !== 'reception';
+        if (user.role === 'reception' && !el('patient').length) {
+          for (const p of await api('patients')) el('patient').add(new Option(p.name, p.id));
+        }
+        DOCTORS = docs.map((d) => ({
+          ...d,
+          branch: 'Islamabad',
+          initials: d.name.split(' ')[1][0],
+          focus:
+            { 12345: 'Mon–Fri', 135: 'Mon/Wed/Fri', 24: 'Tue/Thu' }[d.days] +
+            ' · ' +
+            d.opens +
+            ' – ' +
+            d.closes +
+            ' · 30 min',
+          nextSlot: d.next?.replace('T', ' ') || 'Unavailable',
+          availableToday: d.next?.startsWith(today),
+        }));
+        if (!el('provider').length) for (const d of docs) el('provider').add(new Option(d.name, d.id));
+        el('day').min = today;
+        if (!el('day').value) el('day').value = today;
+        renderDoctors();
+        await loadSlots();
+        el('filters').hidden = user.role !== 'reception';
+        if (el('filterDoc').length === 1)
+          for (const d of docs) el('filterDoc').add(new Option(d.name, d.id));
+        await Promise.all([listAppointments(), listChanges()]);
+        subscribe();
+      }
+      let listVersion = 0;
+      async function listAppointments() {
+        const version = ++listVersion;
+        const params = new URLSearchParams();
+        if (el('filterDoc').value) params.set('doctor_id', el('filterDoc').value);
+        if (el('filterDate').value) params.set('date', el('filterDate').value);
+        const appointments = await api('appointments?' + params);
+        if (version !== listVersion) return;
+        window.currentAppointments = appointments;
+        const rows = el('rows');
+        rows.replaceChildren();
+        for (const a of appointments) {
+          const row = document.createElement('div');
+          row.className = 'py-3 border-b flex flex-wrap gap-3';
+          row.textContent = [
+            '#' + a.id,
+            a.patient + (a.for_child ? ' (for child)' : ''),
+            a.doctor,
+            a.start.replace('T', ' '),
+            a.status,
+          ].join(' · ');
+          if (a.status === 'BOOKED' && user.role !== 'doctor') {
+            for (const action of ['reschedule', 'cancel']) {
+              const btn = document.createElement('button');
+              btn.className = 'text-primary font-bold';
+              btn.textContent = action === 'cancel' ? 'Cancel' : 'Move to selected slot';
+              btn.onclick = () =>
+                change({ action, appointment_id: a.id, ...(action === 'cancel' ? {} : selection()) });
+              row.append(btn);
+            }
+          }
+          rows.append(row);
+        }
+        if (!rows.children.length) rows.textContent = 'No appointments.';
+      }
+      let request = 0;
+      async function loadSlots() {
+        const seq = ++request;
+        el('time').replaceChildren();
+        if (!el('day').value) return;
+        const data = await api('slots?doctor_id=' + el('provider').value + '&date=' + el('day').value);
+        if (request !== seq) return;
+        for (const start of data.slots) el('time').add(new Option(start.slice(11), start));
+        if (!data.slots.length) el('time').add(new Option('No slots', ''));
+      }
+      function selection() {
+        if (!el('time').value) throw Error('Choose an available time');
+        return { doctor_id: Number(el('provider').value), start: el('time').value };
+      }
+      async function book(id) {
+        const target = id
+          ? { doctor_id: id, start: DOCTORS.find((d) => d.id === id).next }
+          : selection();
+        await change({ action: 'create', patient_id: Number(el('patient').value), ...target });
+      }
+      async function change(body) {
+        const p = await api('appointments/propose', body);
+        const name = DOCTORS.find((d) => d.id === p.doctor_id).name;
+        const patient =
+          user.role === 'patient'
+            ? user.name
+            : Array.from(el('patient').options).find((o) => Number(o.value) === p.patient_id).text;
+        if (!confirm([p.action, patient, name, p.start.replace('T', ' ')].join(' · ') + '?'))
+          return api('appointments/discard', { proposal_id: p.id });
+        await api('appointments/confirm', { proposal_id: p.id });
+        showToast('Appointment updated', 'success');
+        await refresh();
+      }
+
+      function resetExploreFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('availabilityFilter').value = 'all';
+        document.getElementById('branchFilter').value = 'all';
+        renderDoctors();
+      }
+
+      function renderDoctors() {
+        const query = document.getElementById('searchInput').value.trim().toLowerCase();
+        const avail = document.getElementById('availabilityFilter').value;
+        const branch = document.getElementById('branchFilter').value;
+
+        const filtered = DOCTORS.filter((doc) => {
+          if (branch !== 'all' && doc.branch !== branch) return false;
+          if (avail === 'today' && !doc.availableToday) return false;
+          if (query) {
+            const hay = `${doc.name} ${doc.speciality} ${doc.branch} ${doc.focus}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+
+        const badge = document.getElementById('resultCountBadge').querySelector('span');
+        badge.textContent = `${filtered.length} doctor${filtered.length === 1 ? '' : 's'}`;
+
+        const grid = document.getElementById('doctorsGrid');
+        const empty = document.getElementById('emptyExploreState');
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '';
+          empty.hidden = false;
+          return;
+        }
+
+        empty.hidden = true;
+        grid.innerHTML = filtered
+          .map((doc) => {
+            const availBadge = doc.availableToday
+              ? `<span data-component-id="badge-today" data-component-type="badge" data-component-variant="success" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container border border-success/30 font-label text-label-sm"><span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span><span data-design-text-token="label-sm">Today</span></span>`
+              : `<span data-component-id="badge-week" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface text-on-surface-variant border border-outline-variant font-label text-label-sm"><span data-design-text-token="label-sm">Next available</span></span>`;
+
+            return `
+          <article
+            data-component-id="card-action"
+            data-component-type="card"
+            data-component-variant="action"
+            class="h-full bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md"
+          >
+            <div class="flex flex-col gap-gutter-sm">
+              <header class="flex items-start justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <div class="w-11 h-11 rounded-full bg-primary-container text-on-primary-container border border-primary/30 flex items-center justify-center font-label text-label-lg">
+                    ${doc.initials}
+                  </div>
+                  <div>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">${doc.name}</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-primary">${doc.speciality}</p>
+                  </div>
+                </div>
+                ${availBadge}
+              </header>
+
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+                ${doc.focus}
+              </p>
+
+              <div class="flex flex-col gap-1 pt-2 border-t border-outline-variant">
+                <div class="inline-flex items-center gap-1.5 text-on-surface-variant">
+                  <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">location_on</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">${doc.branch}</span>
+                </div>
+                <div class="inline-flex items-center gap-1.5 text-on-surface">
+                  <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">schedule</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">Next free: ${doc.nextSlot}</span>
+                </div>
+              </div>
+            </div>
+
+            <footer class="flex items-center gap-gutter-sm pt-2">
+              <button
+                type="button"
+                ${user.role === 'doctor' ? 'hidden' : ''} onclick="book(${doc.id})"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30"
+              >
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">event_available</span>
+                <span data-design-text-token="label-md">Book slot</span>
+              </button>
+              <a
+                href="#schedule"
+                class="inline-flex items-center justify-center px-3.5 py-2 rounded bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-md hover:bg-surface-container-highest transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30"
+              >
+                <span data-design-text-token="label-md">Schedule</span>
+              </a>
+            </footer>
+          </article>
+        `;
+          })
+          .join('');
+      }
+
+      function showToast(message, variant) {
+        const region = document.getElementById('toastRegion');
+        const isError = variant === 'error';
+        const toast = document.createElement('div');
+        toast.setAttribute('role', isError ? 'alert' : 'status');
+        if (!isError) toast.setAttribute('aria-live', 'polite');
+        toast.setAttribute('data-component-id', isError ? 'toast-error' : 'toast-success');
+        toast.setAttribute('data-component-type', 'toast');
+        toast.setAttribute('data-component-variant', variant);
+        toast.className = isError
+          ? 'pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-md bg-error-container text-on-error-container border border-error/40'
+          : 'pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-md bg-success-container text-on-success-container border border-success/40';
+
+        toast.innerHTML = `
+        <span class="material-symbols-outlined text-title-lg ${isError ? 'text-error' : 'text-success'}" aria-hidden="true">${isError ? 'warning' : 'check_circle'}</span>
+        <span data-design-text-token="body-md" class="font-body text-body-md flex-1"><span class="feedback"></span></span>
+        <button type="button" aria-label="Dismiss feedback" onclick="this.parentElement.remove()" class="p-1 rounded hover:bg-surface-container-high transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      `;
+        toast.querySelector('.feedback').textContent = message;
+        region.appendChild(toast);
+        setTimeout(() => {
+          if (toast.parentElement) toast.remove();
+        }, 4500);
+      }
+    </script>
+    <script src="/chat.js"></script>
+    <script>
+      api('me').then(
+        (me) => {
+          user = me;
+          return refresh();
+        },
+        () => {},
+      );
+    </script>
+  </body>
+</html>

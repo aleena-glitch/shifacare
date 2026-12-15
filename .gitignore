@@ -1,0 +1,12 @@
+.env
+node_modules/
+*.sqlite*
+cookies.txt
+.env.*
+!.env.example
+*.db
+*.db-*
+*.pem
+*.key
+*.log
+handoff/
