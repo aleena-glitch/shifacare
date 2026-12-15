@@ -1,5 +1,29 @@
 # ShifaCare Family Clinic · Islamabad
 
+## Live Demo
+https://shifacare-swart.vercel.app
+
+## Demo Login Credentials
+
+Shared demo password: Demo123!
+
+| Role | Email |
+|------|-------|
+| Reception | reception@shifacare.example |
+| Patient - Bilal | bilal@shifacare.example |
+| Patient - Usama | usama@shifacare.example |
+| Patient - Rabia | rabia@shifacare.example |
+| Patient - Hira | hira@shifacare.example |
+| Doctor - Nadia | nadia@shifacare.example |
+| Doctor - Kashif | kashif@shifacare.example |
+| Doctor - Amna | amna@shifacare.example |
+
+## How to Test
+
+1. Login as Bilal to reschedule an appointment.
+2. Login as Reception to verify the changes.
+3. Login as Hira to test double-booking prevention.
+
 ## Submission details
 
 Edit only this table, then run `npm run submission` to generate the Drive handoff. Use an ID in the format T followed by three digits. List all four participants.
@@ -7,13 +31,13 @@ Edit only this table, then run `npm run submission` to generate the Drive handof
 | Field | Value |
 | --- | --- |
 | Team ID | PENDING |
-| Team name | PENDING |
-| University | PENDING |
-| Members (4 participants) | PENDING |
-| Deadline (Asia/Karachi) | PENDING |
-| Live demo link | PENDING |
+| Team name | Team 404 |
+| University | University of Lahore|
+| Members (4 participants) | Aleena , Fahad, Rabia, Salman |
+
+| Live demo link | https://shifacare-swart.vercel.app|
 | Demo video link | PENDING |
-| GitHub repo link | PENDING |
+| GitHub repo link |  https://github.com/aleena-glitch/shifacare|
 
 ## Features and stack
 
